@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bản đồ quản trị · TGPL Đồng Nai</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" rel="stylesheet">
+  <link href="assets/css/conference-map.css?v=20261213-v2" rel="stylesheet">
+</head>
+<body class="gis-page" data-map-mode="admin">
+  <nav class="navbar bg-primary navbar-dark"><div class="container-fluid"><a class="navbar-brand fw-bold" href="dashboard.html">TGPL Đồng Nai · Bản đồ quản trị</a><a class="btn btn-outline-light btn-sm" href="conference-list.html">Danh sách hội nghị</a></div></nav>
+  <main class="container-fluid gis-shell py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3"><div><span class="text-uppercase small fw-bold text-primary">Chỉ dành cho admin</span><h1 class="h2 fw-bold mt-1 mb-1">Bản đồ số hội nghị</h1><p class="text-secondary mb-0">Lọc hồ sơ nhiều năm, xem chi tiết và quản lý tọa độ có nguồn xác minh.</p></div><a class="btn btn-outline-primary" href="map-public.html">Xem bản đồ công khai</a></div>
+    <div id="mapStatus" class="alert alert-secondary mb-3" role="status" aria-live="polite">Đang kiểm tra quyền và tải dữ liệu…</div>
+    <section class="gis-card p-3 p-lg-4 mb-3" aria-label="Bộ lọc hội nghị">
+      <form id="filterForm" class="gis-toolbar">
+        <label class="form-label mb-0">Năm<select id="filterYear" class="form-select mt-1"><option value="">Tất cả năm</option></select></label>
+        <label class="form-label mb-0">Địa bàn<select id="filterOrganization" class="form-select mt-1"><option value="">Tất cả địa bàn</option></select></label>
+        <label class="form-label mb-0">Trạng thái<select id="filterStatus" class="form-select mt-1"><option value="">Tất cả trạng thái</option><option value="PENDING">Chờ phê duyệt</option><option value="APPROVED">Đã phê duyệt</option><option value="COMPLETED">Hoàn thành</option><option value="REJECTED">Từ chối</option><option value="CANCELLED">Đã hủy</option><option value="RESCHEDULED">Đề xuất dời lịch</option></select></label>
+        <label class="form-label mb-0">Tìm kiếm<input id="filterSearch" class="form-control mt-1" maxlength="120" placeholder="Mã, chủ đề, địa điểm, đơn vị"></label>
+        <div class="d-flex align-items-end gap-2"><button class="btn btn-primary" type="submit">Tìm</button><button id="resetMapFilters" class="btn btn-outline-secondary" type="button">Xóa lọc</button></div>
+      </form>
+    </section>
+    <div class="row g-3">
+      <section class="col-lg-8"><div class="gis-card p-2"><div class="d-flex flex-wrap justify-content-between align-items-center gap-2 px-2 pb-2"><span class="small text-secondary">Heatmap chỉ dùng tọa độ đã xác minh</span><button id="toggleHeat" class="btn btn-outline-primary btn-sm" type="button" aria-pressed="false">Hiện bản đồ nhiệt</button></div><div id="mapCanvas" class="gis-map" role="application" aria-label="Bản đồ hội nghị của hệ thống"></div></div></section>
+      <aside class="col-lg-4"><section class="gis-card p-3 p-lg-4 gis-side"><h2 class="h5 fw-bold">Hồ sơ phù hợp <span id="eventCount" class="badge text-bg-primary">0 hồ sơ</span></h2><div id="eventList" class="d-grid gap-2 mt-3"></div><hr><h2 class="h5 fw-bold">Chi tiết hội nghị</h2><div id="selectedDetails" class="mt-3"><p class="text-secondary">Chọn một hội nghị trên bản đồ hoặc danh sách.</p></div><form id="locationEditor" class="border-top mt-3 pt-3" hidden><h3 class="h6 fw-bold">Tọa độ địa điểm</h3><p class="small text-secondary">Chỉ nhập tọa độ từ nguồn đáng tin cậy. Hệ thống không tự geocode địa chỉ.</p><div class="row g-2"><label class="col-6 small">Vĩ độ<input id="locationLatitude" class="form-control" type="number" min="-90" max="90" step="0.000001"></label><label class="col-6 small">Kinh độ<input id="locationLongitude" class="form-control" type="number" min="-180" max="180" step="0.000001"></label><label class="col-12 small">Nguồn xác minh<input id="locationSource" class="form-control" maxlength="300" placeholder="Ví dụ: hồ sơ địa điểm / nguồn bản đồ đã đối chiếu"></label><label class="col-6 small">Ngày xác minh<input id="locationVerifiedAt" class="form-control" type="date"></label><label class="col-6 small">Tình trạng<select id="locationStatus" class="form-select"><option value="UNVERIFIED">Chưa xác minh</option><option value="VERIFIED">Đã xác minh</option></select></label></div><div id="locationSaveStatus" class="small text-secondary mt-2" role="status"></div><button class="btn btn-primary btn-sm mt-2" type="submit">Lưu thông tin tọa độ</button></form></section></aside>
+    </div>
+    <p class="gis-disclaimer p-3 rounded mt-3 mb-0 small">Tọa độ chưa xác minh có biểu tượng màu cam; tọa độ đã xác minh màu xanh. Nền bản đồ nhận yêu cầu tile từ OpenStreetMap nên dịch vụ bản đồ có thể thấy vùng bản đồ đang mở; nội dung hội nghị và địa chỉ không được gửi tới dịch vụ tile. <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener">Báo lỗi bản đồ</a>.</p>
+  </main>
+  <script src="assets/js/config.js"></script><script src="assets/js/api.js"></script><script src="assets/js/auth.js?v=20261205-gis1"></script><script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script><script src="https://cdn.jsdelivr.net/npm/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script><script src="assets/js/map-geo.js?v=20261213-v2"></script><script src="assets/js/conference-map.js?v=20261213-v2"></script>
+</body>
+</html>

@@ -55,6 +55,11 @@
             }
         }
         if (user.role === "ADMIN") {
+            const mapLink = document.createElement("a");
+            mapLink.href = "admin-map.html";
+            mapLink.className = sidebar ? "d-block mb-2" : "btn btn-sm btn-outline-light";
+            mapLink.textContent = "Bản đồ số";
+            controls.appendChild(mapLink);
             const usersLink = document.createElement("a");
             usersLink.href = "users.html";
             usersLink.className = sidebar ? "d-block mb-2" : "btn btn-sm btn-outline-light";

@@ -19,6 +19,7 @@ const managementRouter = require("./management");
 const analyticsRouter = require("./analytics");
 const aiRouter = require("./routes/ai.routes");
 const surveysRouter = require("./routes/surveys.routes");
+const gisRoutes = require("./routes/gis.routes");
 const ollamaService = require("./services/ollama.service");
 
 const app = express();
@@ -59,7 +60,7 @@ app.get("/api/public/conferences", async (_req, res) => {
         const result = await pool.query(`SELECT c.id,c.code,c.title,c.description,c.start_time,c.end_time,
                 c.location_name,c.location_address,o.name AS organization_name
             FROM conferences c JOIN organizations o ON o.id=c.organization_id
-            WHERE c.is_public=TRUE AND c.status='APPROVED'
+            WHERE c.is_public=TRUE AND c.status='APPROVED' AND c.conference_type='PUBLIC'
               AND COALESCE(c.end_time,c.start_time)>=NOW()
             ORDER BY c.start_time ASC LIMIT 50`);
         res.json({ success: true, data: result.rows });
@@ -89,7 +90,7 @@ app.post("/api/public/attendance-registrations", async (req, res) => {
     const client = await pool.connect();
     try {
         await client.query("BEGIN");
-        const event = await client.query(`SELECT id,status,is_public,
+        const event = await client.query(`SELECT id,status,is_public,conference_type,
                 start_time>=NOW() AS upcoming,COALESCE(end_time,start_time)>=NOW() AS not_ended,
                 (start_time AT TIME ZONE 'Asia/Ho_Chi_Minh')::date AS conference_date
             FROM conferences WHERE id=$1 FOR UPDATE`, [conferenceId]);
@@ -102,7 +103,7 @@ app.post("/api/public/attendance-registrations", async (req, res) => {
             await client.query("ROLLBACK");
             return res.status(409).json({ success: false, message: "Hội nghị đã hoàn thành, hệ thống không nhận đăng ký tham dự thêm." });
         }
-        if (!conference.is_public || conference.status !== "APPROVED" || !conference.upcoming || !conference.not_ended) {
+        if (conference.conference_type !== "PUBLIC" || !conference.is_public || conference.status !== "APPROVED" || !conference.upcoming || !conference.not_ended) {
             await client.query("ROLLBACK");
             return res.status(409).json({ success: false, message: "Hội nghị không còn mở đăng ký hoặc chưa được công khai, phê duyệt." });
         }
@@ -195,11 +196,15 @@ app.get("/api/health/services", async (_req, res) => {
         });
     }
 });
+// Public map data is explicitly filtered to approved PUBLIC conferences.
+// This router is mounted before the authenticated API middleware by design.
+app.use("/api/public/map", gisRoutes.publicRouter);
 app.use("/api", auth.authenticate);
 function enforceConferenceScope(req, res, next) {
     auth.checkConferenceAccess(req, res).then(allowed => { if (allowed) next(); }).catch(next);
 }
 app.use("/api", managementRouter);
+app.use("/api/map", gisRoutes.adminRouter);
 app.use("/api/ai", aiRouter);
 app.use("/api/surveys", surveysRouter);
 app.use("/api/analytics", analyticsRouter);
@@ -282,6 +287,7 @@ app.get("/api/conferences", async (req, res) => {
                 c.expected_participants,
                 c.status,
                 c.is_public,
+                c.conference_type,
                 c.proposed_start_time,
                 c.proposed_end_time,
                 c.reschedule_note,
@@ -337,6 +343,7 @@ app.get("/api/conferences/:id", async (req, res) => {
                 c.expected_participants,
                 c.status,
                 c.is_public,
+                c.conference_type,
                 c.notes,
 c.cancel_reason,
 c.rejection_reason,

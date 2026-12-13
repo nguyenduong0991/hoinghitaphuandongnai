@@ -1265,7 +1265,6 @@ router.post("/ai/conferences/:id/plan", requireRole("ADMIN"), async (req, res) =
             finally { aiSuggestionInProgress = false; }
         } else modelNote = "Ollama đang bận; phương án khả thi được tạo bằng các quy tắc hệ thống.";
         if (modelNote) plan.planning_notes.push(modelNote);
-        if (modelNote) plan.planning_notes.push(modelNote);
         for (const alternative of alternatives) {
             if (modelNote) alternative.planning_notes.push(modelNote);
             alternative.speaker_questions = [...plan.speaker_questions];
@@ -1274,8 +1273,9 @@ router.post("/ai/conferences/:id/plan", requireRole("ADMIN"), async (req, res) =
         res.json({ success: true, data: { plan, alternatives, evidence, staffing_resolution: {
             status: requestedDateCandidate
                 ? (firstOptionShortage.staff + firstOptionShortage.speakers > 0 ? "REQUESTED_DATE_STAFFING_REVIEW" : "REQUESTED_DATE_FEASIBLE")
+                : !forceReschedule && (approvedSameLocalityConflicts.length || requestedDateCollision) ? "APPROVED_CONFERENCE_CONFLICT"
                 : firstOptionShortage.staff + firstOptionShortage.speakers > 0 ? "ALTERNATIVE_DATE_STAFFING_REVIEW"
-                : forceReschedule ? "RESCHEDULE_PROPOSAL" : (approvedSameLocalityConflicts.length || requestedDateCollision) ? "APPROVED_CONFERENCE_CONFLICT" : "ALTERNATIVE_DATE_REQUIRED",
+                : forceReschedule ? "RESCHEDULE_PROPOSAL" : "ALTERNATIVE_DATE_REQUIRED",
             requested_date: preferredKey, requested_reschedule: forceReschedule, approved_same_locality_conflicts: approvedSameLocalityConflicts, approved_same_day_schedule_conflicts: requestedDayScheduleConflicts, requires_reschedule: forceReschedule || approvedSameLocalityConflicts.length > 0 || requestedDateCollision, alternatives_require_admin_choice: true, saved: false,
             shortage: firstOptionShortage,
             schedule_diagnostics: scheduleDiagnostics,
@@ -1591,19 +1591,25 @@ router.patch("/conferences/:id/public", requireRole("ADMIN"), async (req, res) =
     if (typeof req.body?.is_public !== "boolean") {
         return res.status(400).json({ success: false, message: "Giá trị công khai không hợp lệ." });
     }
+    const requestedType = req.body.conference_type;
+    if (requestedType !== undefined && !["INTERNAL", "STAFF_TRAINING", "PUBLIC"].includes(requestedType)) {
+        return res.status(400).json({ success: false, message: "Loại hội nghị không hợp lệ." });
+    }
     const client = await pool.connect();
     try {
         await client.query("BEGIN");
-        const current = await client.query("SELECT status,COALESCE(end_time,start_time)>=NOW() AS upcoming FROM conferences WHERE id=$1 FOR UPDATE", [req.params.id]);
+        const current = await client.query("SELECT conference_type,status,COALESCE(end_time,start_time)>=NOW() AS upcoming FROM conferences WHERE id=$1 FOR UPDATE", [req.params.id]);
         if (!current.rowCount) {
             await client.query("ROLLBACK");
             return res.status(404).json({ success: false, message: "Không tìm thấy hội nghị." });
         }
-        if (req.body.is_public && (current.rows[0].status !== "APPROVED" || !current.rows[0].upcoming)) {
+        const conference = current.rows[0];
+        const conferenceType = requestedType ?? conference.conference_type;
+        if (req.body.is_public && (conferenceType !== "PUBLIC" || conference.status !== "APPROVED" || !conference.upcoming)) {
             await client.query("ROLLBACK");
-            return res.status(409).json({ success: false, message: "Chỉ có thể công khai hội nghị đã phê duyệt và chưa kết thúc." });
+            return res.status(409).json({ success: false, message: "Chỉ có thể công khai hội nghị loại Công khai, đã phê duyệt và chưa kết thúc." });
         }
-        const result = await client.query("UPDATE conferences SET is_public=$1,updated_at=NOW() WHERE id=$2 RETURNING id,is_public,status", [req.body.is_public, req.params.id]);
+        const result = await client.query("UPDATE conferences SET is_public=$1,conference_type=$2,updated_at=NOW() WHERE id=$3 RETURNING id,is_public,status,conference_type", [req.body.is_public, conferenceType, req.params.id]);
         await client.query("COMMIT");
         res.json({ success: true, data: result.rows[0] });
     } catch (error) {
@@ -1722,7 +1728,7 @@ router.get("/participation-conferences", requireRole("COMMUNE"), async (req, res
         JOIN organizations o ON o.id=c.organization_id
         LEFT JOIN conference_attendance_registrations mine ON mine.conference_id=c.id AND mine.organization_id=$1
         LEFT JOIN LATERAL (SELECT COUNT(*)::int AS registration_count FROM conference_attendance_registrations r WHERE r.conference_id=c.id) totals ON TRUE
-        WHERE c.status='APPROVED' AND c.start_time >= NOW() AND (c.is_public=TRUE OR EXISTS (SELECT 1 FROM conference_registration_organizations allowed WHERE allowed.conference_id=c.id AND allowed.organization_id=$1))
+        WHERE c.status='APPROVED' AND c.start_time >= NOW() AND ((c.is_public=TRUE AND c.conference_type='PUBLIC') OR EXISTS (SELECT 1 FROM conference_registration_organizations allowed WHERE allowed.conference_id=c.id AND allowed.organization_id=$1))
         ORDER BY c.start_time,c.title`, [req.user.organization_id]);
     res.json({ success: true, data: result.rows });
 });
@@ -1738,7 +1744,7 @@ router.post("/attendance-registrations", requireRole("COMMUNE"), async (req, res
     const client = await pool.connect();
     try {
         await client.query("BEGIN");
-        const event = await client.query("SELECT c.status,c.is_public,c.start_time >= NOW() AS upcoming,(c.is_public OR EXISTS (SELECT 1 FROM conference_registration_organizations allowed WHERE allowed.conference_id=c.id AND allowed.organization_id=$2)) AS can_register FROM conferences c WHERE c.id=$1 FOR UPDATE OF c", [conferenceId, req.user.organization_id]);
+        const event = await client.query("SELECT c.status,c.is_public,c.start_time >= NOW() AS upcoming,((c.is_public AND c.conference_type='PUBLIC') OR EXISTS (SELECT 1 FROM conference_registration_organizations allowed WHERE allowed.conference_id=c.id AND allowed.organization_id=$2)) AS can_register FROM conferences c WHERE c.id=$1 FOR UPDATE OF c", [conferenceId, req.user.organization_id]);
         if (!event.rowCount || event.rows[0].can_register !== true) {
             await client.query("ROLLBACK");
             return res.status(404).json({ success: false, message: "Không tìm thấy hội nghị." });

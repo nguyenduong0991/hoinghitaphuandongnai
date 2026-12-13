@@ -1,8 +1,10 @@
 {
   "name": "hoinghitaphuandongnai",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "scripts": {
+    "test": "node --test backend/src/services/*.test.js",
+    "test:gis": "node --test backend/src/services/*map*.test.js",
     "start": "node server.js"
   }
 }

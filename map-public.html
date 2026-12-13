@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Bản đồ hội nghị trợ giúp pháp lý được công khai và phê duyệt tại thành phố Đồng Nai.">
+  <title>Bản đồ hội nghị công khai · TGPL Đồng Nai</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" rel="stylesheet">
+  <link href="assets/css/conference-map.css?v=20261213-v2" rel="stylesheet">
+</head>
+<body class="gis-page" data-map-mode="public">
+  <nav class="navbar bg-white border-bottom"><div class="container gis-shell"><a class="navbar-brand fw-bold" href="index.html">⚖️ TGPL Đồng Nai</a><div class="d-flex gap-2"><a class="btn btn-outline-primary btn-sm" href="index.html">Trang chủ</a><a class="btn btn-primary btn-sm" href="login.html?staff=1">Đăng nhập cán bộ</a></div></div></nav>
+  <main class="container-fluid gis-shell py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3"><div><span class="text-uppercase small fw-bold text-primary">Bản đồ số</span><h1 class="h2 fw-bold mt-1 mb-1">Hội nghị công khai</h1><p class="text-secondary mb-0">Chỉ gồm hội nghị loại PUBLIC đã được admin công khai và phê duyệt.</p></div></div>
+    <div id="mapStatus" class="alert alert-secondary mb-3" role="status" aria-live="polite">Đang kết nối dữ liệu…</div>
+    <section class="gis-card p-3 p-lg-4 mb-3" aria-label="Bộ lọc hội nghị">
+      <form id="filterForm" class="gis-toolbar">
+        <label class="form-label mb-0">Năm<select id="filterYear" class="form-select mt-1"><option value="">Tất cả năm</option></select></label>
+        <label class="form-label mb-0">Địa bàn<select id="filterOrganization" class="form-select mt-1"><option value="">Tất cả địa bàn</option></select></label>
+        <label class="form-label mb-0">Trạng thái<select id="filterStatus" class="form-select mt-1"><option value="APPROVED">Đã phê duyệt (điều kiện công khai)</option></select></label>
+        <label class="form-label mb-0">Tìm kiếm<input id="filterSearch" class="form-control mt-1" maxlength="120" placeholder="Mã, chủ đề, địa điểm, đơn vị"></label>
+        <div class="d-flex align-items-end gap-2"><button class="btn btn-primary" type="submit">Tìm</button><button id="resetMapFilters" class="btn btn-outline-secondary" type="button">Xóa lọc</button></div>
+      </form>
+    </section>
+    <div class="row g-3">
+      <section class="col-lg-8"><div class="gis-card p-2"><div class="d-flex flex-wrap justify-content-between align-items-center gap-2 px-2 pb-2"><span class="small text-secondary">Heatmap chỉ dùng vị trí hội nghị công khai có tọa độ xác minh</span><button id="toggleHeat" class="btn btn-outline-primary btn-sm" type="button" aria-pressed="false">Hiện bản đồ nhiệt</button></div><div id="mapCanvas" class="gis-map" role="application" aria-label="Bản đồ các hội nghị công khai"></div></div></section>
+      <aside class="col-lg-4"><section class="gis-card p-3 p-lg-4 gis-side"><h2 class="h5 fw-bold">Hội nghị phù hợp <span id="eventCount" class="badge text-bg-primary">0 hồ sơ</span></h2><div id="eventList" class="d-grid gap-2 mt-3"></div><hr><h2 class="h5 fw-bold">Chi tiết hội nghị</h2><div id="selectedDetails" class="mt-3"><p class="text-secondary">Chọn một hội nghị trên bản đồ hoặc danh sách.</p></div></section></aside>
+    </div>
+    <p class="gis-disclaimer p-3 rounded mt-3 mb-0 small">Tọa độ chưa xác minh được đánh dấu riêng; hồ sơ chưa có tọa độ vẫn xuất hiện trong danh sách nhưng không được đặt điểm giả trên bản đồ. Nền bản đồ dùng OpenStreetMap; thông tin hội nghị được tải trực tiếp từ API của hệ thống. <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener">Báo lỗi bản đồ</a>.</p>
+  </main>
+  <script src="assets/js/config.js"></script><script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script><script src="https://cdn.jsdelivr.net/npm/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script><script src="assets/js/map-geo.js?v=20261213-v2"></script><script src="assets/js/conference-map.js?v=20261213-v2"></script>
+</body>
+</html>

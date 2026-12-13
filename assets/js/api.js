@@ -342,10 +342,10 @@ async function updateConferenceStatus(id, status, reason = "", scheduleProposal 
     });
 }
 
-async function updateConferencePublicVisibility(id, isPublic) {
+async function updateConferencePublicVisibility(id, isPublic, conferenceType) {
     return apiRequest(`/conferences/${encodeURIComponent(id)}/public`, {
         method: "PATCH",
-        body: JSON.stringify({ is_public: Boolean(isPublic) })
+        body: JSON.stringify({ is_public: Boolean(isPublic), conference_type: conferenceType })
     });
 }
 

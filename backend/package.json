@@ -26,6 +26,8 @@
     "db:migrate:v22": "node src/migrate-v22.js",
     "db:migrate:v23": "node src/migrate-v23.js",
     "db:migrate:v24": "node src/migrate-v24.js",
+    "db:migrate:v25": "node src/migrate-v25.js",
+    "db:migrate:v26": "node src/migrate-v26.js",
     "test": "node --test src/services/*.test.js",
     "prestart": "npm test",
     "predev": "npm test",

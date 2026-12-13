@@ -1,0 +1,26 @@
+:root { --map-ink:#17324b; --map-teal:#087f83; --map-line:#dbe5eb; }
+body.gis-page { background:#f4f7fa; color:var(--map-ink); }
+.gis-shell { max-width:1500px; }
+.gis-card { border:1px solid var(--map-line); border-radius:18px; background:#fff; box-shadow:0 10px 30px #1834490d; }
+.gis-toolbar { display:grid; grid-template-columns:repeat(4,minmax(150px,1fr)) auto; gap:.75rem; }
+.gis-map { width:100%; height:min(68vh,690px); min-height:390px; border-radius:14px; background:#e8eef1; overflow:hidden; }
+.gis-side { max-height:min(68vh,690px); min-height:390px; overflow:auto; }
+.gis-result { width:100%; text-align:left; border:1px solid var(--map-line); border-radius:12px; padding:.8rem; background:#fff; color:inherit; }
+.gis-result:hover,.gis-result[aria-current="true"] { border-color:#1983e6; background:#f3f9ff; }
+.gis-result-title { font-weight:700; }
+.gis-result-meta { color:#607588; font-size:.88rem; }
+.gis-pill { display:inline-flex; align-items:center; gap:.35rem; border-radius:100px; padding:.2rem .6rem; background:#e8f6ef; color:#18623b; font-size:.8rem; font-weight:700; }
+.gis-pill--unverified { background:#fff2d9; color:#7b4d00; }
+.gis-marker { box-sizing:border-box; border:3px solid #fff; border-radius:50%; box-shadow:0 2px 8px #102c3d66; background:#d39125; }
+.gis-marker--verified { background:#14804a; }
+.marker-cluster-small,.marker-cluster-medium,.marker-cluster-large { background-color:#1678d244; }
+.marker-cluster-small div,.marker-cluster-medium div,.marker-cluster-large div { background-color:#1678d2; color:#fff; font-weight:700; }
+.gis-detail dt { color:#657b8d; font-size:.83rem; }
+.gis-detail dd { overflow-wrap:anywhere; }
+.gis-disclaimer { background:#edf7fb; border-left:4px solid #1685a6; }
+.gis-analysis-card { border:1px solid var(--map-line); border-radius:12px; background:#f8fafc; }
+@media(max-width:991.98px) { .gis-toolbar { grid-template-columns:repeat(2,minmax(0,1fr)); } .gis-map { height:55vh; min-height:340px; } .gis-side { max-height:none; min-height:0; } }
+@media(max-width:575.98px) { .gis-toolbar { grid-template-columns:1fr; } .gis-map { min-height:300px; height:50vh; } }
+
+.gis-result, .gis-analysis-card { min-width:0; overflow-wrap:anywhere; }
+.gis-result:focus-visible { outline:3px solid #15657a; outline-offset:2px; }

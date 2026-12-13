@@ -23,13 +23,28 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Check GIS and frontend
+        run: |
+          for file in assets/js/*.js; do node --check "$file"; done
+          npm ci --prefix backend --ignore-scripts --no-audit
+          npm run test:gis
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Prepare static site only
         run: |
           mkdir -p _site
           cp ./*.html _site/
-          cp -R assets _site/assets
+          mkdir -p _site/assets/{css,js}
+          cp assets/css/*.css _site/assets/css/
+          cp assets/js/*.js _site/assets/js/
+          if [ -n "$PUBLIC_API" ]; then
+            node -e 'const fs=require("fs"),url=new URL(process.env.PUBLIC_API); if(url.protocol!=="https:"||url.username||url.password||url.search||url.hash) throw Error("Invalid public API");const p="_site/assets/js/config.js";fs.writeFileSync(p,"window.TGPL_API_BASE_URL = "+JSON.stringify(url.href.replace(/\/+$/, ""))+";\n"+fs.readFileSync(p,"utf8"))'
+          fi
+        env:
+          PUBLIC_API: ${{ vars.TGPL_PUBLIC_API_URL }}
       - name: Upload site
         uses: actions/upload-pages-artifact@v3
         with:
@@ -37,3 +52,4 @@ jobs:
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
+
