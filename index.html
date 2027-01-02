@@ -31,7 +31,16 @@
     footer { color:#637687; }
     @media(max-width:575px) { .hero h1 {font-size:2rem;} .login-label {font-size:.86rem;} }
   </style>
-</head>
+<style>
+body{background:#f7f7ef;--ink:#173d35;--teal:#126557}
+.hero{background:linear-gradient(115deg,#092f2b,#146353)}
+.hero:after{display:none}.public-nav>div,.public-nav>div>div{flex-wrap:wrap}
+.hero-inner{display:grid;grid-template-columns:1.25fr 1fr;align-items:center;gap:32px}
+.hero h1{font:600 clamp(36px,4vw,62px)/1.14 Georgia,serif;letter-spacing:-.03em}
+.hero a{display:inline-block;padding:13px 20px;border-radius:32px;color:#12392f;background:#ffda8b;text-decoration:none;font-weight:700;margin:10px 8px 0 0}
+.hero a+a{background:transparent;color:white;border:1px solid #ffffff80}
+@media(max-width:800px){.hero-inner{grid-template-columns:1fr}.hero svg{max-height:170px}.public-nav .login-label{font-size:13px}}
+</style></head>
 <body>
   <nav class="public-nav py-3">
     <div class="container d-flex align-items-center justify-content-between gap-3">
@@ -42,27 +51,17 @@
       <div class="d-flex align-items-center gap-2">
         <a href="map-public.html" class="btn btn-outline-secondary rounded-pill px-3 login-label"><i class="bi bi-map me-1"></i>Bản đồ hội nghị</a>
         <a href="#legalAidContact" class="btn btn-outline-success rounded-pill px-3 login-label"><i class="bi bi-chat-square-text me-1"></i>Gửi yêu cầu tư vấn</a>
-        <a href="login.html?staff=1" class="btn btn-outline-primary rounded-pill px-3 login-label"><i class="bi bi-person-lock me-1"></i>Đăng nhập cán bộ, cơ quan, đơn vị</a>
+        <a href="login.html?staff=1" class="btn btn-outline-primary rounded-pill px-3 login-label"><i class="bi bi-person-lock me-1"></i>Đăng nhập</a>
       </div>
     </div>
   </nav>
 
-  <header class="hero py-5 py-lg-6">
-    <div class="container hero-inner py-4 py-lg-5">
-      <div class="row align-items-center">
-        <div class="col-lg-8">
-          <div class="eyebrow mb-3">THÔNG TIN DÀNH CHO NGƯỜI DÂN</div>
-          <h1 class="display-5 fw-bold mb-3">Cùng tiếp cận thông tin,<br class="d-none d-md-block"> cùng tìm hiểu quyền được trợ giúp pháp lý</h1>
-          <p class="lead mb-0 text-white-50">Theo dõi các hội nghị được đơn vị tổ chức công khai và mở rộng cơ hội tham dự tại thành phố Đồng Nai.</p>
-        </div>
-        <div class="col-lg-4 d-none d-lg-flex justify-content-end"><div class="display-1 text-white-50"><i class="bi bi-people"></i></div></div>
-      </div>
-    </div>
-  </header>
+  <header class="hero"><div class="container hero-inner py-5"><div><p class="eyebrow">TRỢ GIÚP PHÁP LÝ · ĐỒNG NAI</p><h1>Hội nghị trợ giúp pháp lý</h1><p class="lead">Tìm lịch hội nghị, đăng ký tham dự hoặc gửi câu hỏi đến Trung tâm.</p><a href="#lich">Xem lịch hội nghị ↓</a><a href="kham-pha.html">Khám phá 95 xã, phường ↗</a></div>
+<svg viewBox="0 0 440 260" width="100%" aria-hidden="true"><circle cx="265" cy="103" r="85" fill="#ffda8b"/><path fill="#88b99b" d="M0 160Q95 30 200 128T440 88V207H0Z"/><path fill="#42947b" d="M0 110Q116 195 244 142T440 141V234H0Z"/><path fill="#193f37" d="M0 170Q111 114 252 190T440 154V260H0Z"/><path fill="#a0dcd0" d="M210 149Q340 158 225 191T294 260H112Q12 216 174 186T210 149"/><path fill="#fff5d9" d="M50 110L124 70L198 110ZM58 116H190V124H58ZM62 128H76V172H62ZM99 128H113V172H99ZM135 128H149V172H135ZM172 128H186V172H172ZM51 176H197V186H51Z"/><path fill="#d45233" d="M320 144Q250 59 320 49Q390 59 320 144"/><circle cx="320" cy="83" r="14" fill="#fff4d9"/></svg></div></header>
 
-  <main class="container py-5">
+  <main id="lich" class="container py-5">
     <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
-      <div><span class="eyebrow text-uppercase" style="color:var(--teal)">LỊCH HOẠT ĐỘNG</span><h2 class="section-title fw-bold mt-2 mb-1">Hội nghị mời người dân tham dự</h2><p class="text-secondary mb-0">Chỉ hiển thị hội nghị đã được phê duyệt và admin chọn công khai.</p></div>
+      <div><span class="eyebrow text-uppercase" style="color:var(--teal)">LỊCH HOẠT ĐỘNG</span><h2 class="section-title fw-bold mt-2 mb-1">Hội nghị mời người dân tham dự</h2><p class="text-secondary mb-0">Chỉ hiển thị hội nghị đã được phê duyệt và công bố.</p></div>
       <button id="refreshPublicEvents" class="btn btn-light border rounded-pill px-3"><i class="bi bi-arrow-clockwise me-1"></i>Làm mới</button>
     </div>
     <div id="publicEventStatus" class="text-secondary mb-3" role="status" aria-live="polite">Đang tải lịch hội nghị...</div>
